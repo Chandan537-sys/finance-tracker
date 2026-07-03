@@ -253,7 +253,48 @@ export default function GroupBoardPage() {
   const openSettleModalWithDetails = (fromId, toId, amount) => {
     setSettlePayerId(fromId);
     setSettlePayeeId(toId);
-    setSettleAmount(amount);
+    setSettleAmount(amount.toString());
+    setShowSettleModal(true);
+  };
+
+  const handleSettlePayerChange = (payerId) => {
+    setSettlePayerId(payerId);
+    const match = debts.find(d => d.fromId === payerId && d.toId === settlePayeeId);
+    setSettleAmount(match ? match.amount.toString() : "");
+  };
+
+  const handleSettlePayeeChange = (payeeId) => {
+    setSettlePayeeId(payeeId);
+    const match = debts.find(d => d.fromId === settlePayerId && d.toId === payeeId);
+    setSettleAmount(match ? match.amount.toString() : "");
+  };
+
+  const openSettleModalDefault = () => {
+    if (!user) {
+      setShowSettleModal(true);
+      return;
+    }
+    // Find first debt where current user owes money
+    const myDebt = debts.find(d => d.fromId === user.id);
+    if (myDebt) {
+      setSettlePayerId(user.id);
+      setSettlePayeeId(myDebt.toId);
+      setSettleAmount(myDebt.amount.toString());
+    } else {
+      // Find first debt in general
+      const anyDebt = debts[0];
+      if (anyDebt) {
+        setSettlePayerId(anyDebt.fromId);
+        setSettlePayeeId(anyDebt.toId);
+        setSettleAmount(anyDebt.amount.toString());
+      } else {
+        // Fallback
+        setSettlePayerId(user.id);
+        const firstOther = activeMembers.find(m => m.userId !== user.id);
+        setSettlePayeeId(firstOther ? firstOther.userId : "");
+        setSettleAmount("");
+      }
+    }
     setShowSettleModal(true);
   };
 
@@ -365,7 +406,7 @@ export default function GroupBoardPage() {
             </div>
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setShowSettleModal(true)}
+                onClick={openSettleModalDefault}
                 className="flex-1 md:flex-none inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-foreground bg-card border border-border rounded-xl hover:bg-muted transition-all shadow-sm cursor-pointer"
               >
                 Settle Up
@@ -760,7 +801,7 @@ export default function GroupBoardPage() {
                   <label className="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">From (Payer)</label>
                   <select
                     value={settlePayerId}
-                    onChange={(e) => setSettlePayerId(e.target.value)}
+                    onChange={(e) => handleSettlePayerChange(e.target.value)}
                     className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-foreground focus:outline-none focus:border-emerald-500 transition-colors"
                   >
                     {activeMembers.map((m) => (
@@ -774,7 +815,7 @@ export default function GroupBoardPage() {
                   <label className="block text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">To (Receiver)</label>
                   <select
                     value={settlePayeeId}
-                    onChange={(e) => setSettlePayeeId(e.target.value)}
+                    onChange={(e) => handleSettlePayeeChange(e.target.value)}
                     className="w-full px-4 py-2.5 bg-background border border-border rounded-xl text-foreground focus:outline-none focus:border-emerald-500 transition-colors"
                   >
                     {activeMembers.map((m) => (
