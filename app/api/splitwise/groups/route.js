@@ -34,6 +34,31 @@ export async function GET() {
   }
 }
 
+async function generateUniqueSlug(name) {
+  const base = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+  
+  let slug = base;
+  let counter = 1;
+  let isUnique = false;
+  
+  while (!isUnique) {
+    const existing = await prisma.group.findUnique({
+      where: { id: slug }
+    });
+    if (!existing) {
+      isUnique = true;
+    } else {
+      slug = `${base}-${counter}`;
+      counter++;
+    }
+  }
+  return slug;
+}
+
 // POST: Create group + creator membership
 export async function POST(req) {
   try {
@@ -58,8 +83,12 @@ export async function POST(req) {
       if (!existing) isUnique = true;
     }
 
+    // Generate unique slug for id
+    const slug = await generateUniqueSlug(name);
+
     const group = await prisma.group.create({
       data: {
+        id: slug,
         name: name.trim(),
         category,
         startDate: startDate ? new Date(startDate) : null,
