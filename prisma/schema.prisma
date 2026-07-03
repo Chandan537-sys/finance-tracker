@@ -1,0 +1,34 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+model User {
+  id              String        @id // Clerk User ID
+  email           String        @unique
+  currentBalance  Float         @default(0.0)
+  initialBalance  Float         @default(0.0)
+  bankKeywords    String[]      @default([])
+  consentGiven    Boolean       @default(false)
+  lastHistoryId   String?
+  transactions    Transaction[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Transaction {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount           Float
+  type             String   @default("DEBIT") // DEBIT or CREDIT
+  merchant         String?
+  senderOrReceiver String?
+  rawEmail         String?
+  category         String   @default("Uncategorized")
+  timestamp        DateTime @default(now())
+}
