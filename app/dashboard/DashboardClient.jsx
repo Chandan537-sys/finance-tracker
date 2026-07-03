@@ -241,6 +241,14 @@ export default function DashboardClient({
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Splitwise Navigation link */}
+            <Link
+              href="/splitwise"
+              className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-bold text-emerald-500 bg-emerald-550/10 border border-emerald-500/20 hover:bg-emerald-500/20 rounded-xl transition-all cursor-pointer shadow-sm h-9"
+            >
+              Splitwise
+            </Link>
+
             {/* Sync Transactions Button */}
             <button
               onClick={() => syncDashboardData(true)}

@@ -4,20 +4,25 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
+  provider = "postgresql"
 }
 
 model User {
-  id              String        @id // Clerk User ID
-  email           String        @unique
-  currentBalance  Float         @default(0.0)
-  initialBalance  Float         @default(0.0)
-  bankKeywords    String[]      @default([])
-  consentGiven    Boolean       @default(false)
-  lastHistoryId   String?
-  transactions    Transaction[]
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                  String          @id // Clerk User ID
+  email               String          @unique
+  currentBalance      Float           @default(0.0)
+  initialBalance      Float           @default(0.0)
+  bankKeywords        String[]        @default([])
+  consentGiven        Boolean         @default(false)
+  lastHistoryId       String?
+  transactions        Transaction[]
+  groupMemberships    GroupMember[]
+  paidExpenses        SharedExpense[]
+  expenseSplits       ExpenseSplit[]
+  paidSettlements     Settlement[]    @relation("PaidSettlements")
+  receivedSettlements Settlement[]    @relation("ReceivedSettlements")
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 }
 
 model Transaction {
@@ -31,4 +36,77 @@ model Transaction {
   rawEmail         String?
   category         String   @default("Uncategorized")
   timestamp        DateTime @default(now())
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+}
+
+model Group {
+  id             String          @id @default(uuid())
+  name           String
+  category       String          // 'Trip', 'Home', 'Couple', 'Other'
+  startDate      DateTime?
+  endDate        DateTime?
+  inviteCode     String          @unique // unique code to join the group
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  members        GroupMember[]
+  sharedExpenses SharedExpense[]
+  settlements    Settlement[]
+}
+
+model GroupMember {
+  id           String       @id @default(uuid())
+  groupId      String
+  group        Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  inviteStatus InviteStatus @default(PENDING)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([groupId, userId])
+}
+
+model SharedExpense {
+  id          String         @id @default(uuid())
+  groupId     String
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  description String
+  totalAmount Float
+  paidById    String
+  paidBy      User           @relation(fields: [paidById], references: [id], onDelete: Cascade)
+  date        DateTime       @default(now())
+  splits      ExpenseSplit[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model ExpenseSplit {
+  id              String        @id @default(uuid())
+  sharedExpenseId String
+  sharedExpense   SharedExpense @relation(fields: [sharedExpenseId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountOwed      Float
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([sharedExpenseId, userId])
+}
+
+model Settlement {
+  id        String   @id @default(uuid())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidById  String
+  paidBy    User     @relation("PaidSettlements", fields: [paidById], references: [id], onDelete: Cascade)
+  paidToId  String
+  paidTo    User     @relation("ReceivedSettlements", fields: [paidToId], references: [id], onDelete: Cascade)
+  amount    Float
+  date      DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

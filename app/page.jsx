@@ -70,6 +70,9 @@ export default function Home() {
             </Show>
             <Show when="signed-in">
               <div className="flex items-center gap-3">
+                <Link href="/splitwise" className="px-4 py-2 text-sm font-semibold text-emerald-500 bg-emerald-550/10 border border-emerald-500/20 rounded-xl hover:bg-emerald-500/20 transition-all shadow-sm">
+                  Splitwise
+                </Link>
                 <Link href="/dashboard" className="px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-xl hover:bg-muted hover:text-foreground transition-colors shadow-sm animate-fade-in">
                   Dashboard
                 </Link>
