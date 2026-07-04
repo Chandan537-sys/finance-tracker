@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { UserButton, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useTheme } from "../ThemeProvider";
@@ -39,6 +39,23 @@ export default function SplitwisePage() {
 
   // Notifications Bell dropdown
   const [showNotifications, setShowNotifications] = useState(false);
+  const notificationRef = useRef(null);
+
+  // Click outside to close notifications
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+
+    if (showNotifications) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showNotifications]);
 
   const fetchData = async () => {
     try {
@@ -167,7 +184,7 @@ export default function SplitwisePage() {
 
           <div className="flex items-center gap-4">
             {/* Notification Bell */}
-            <div className="relative">
+            <div className="relative" ref={notificationRef}>
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
                 className="p-2 rounded-xl border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-all cursor-pointer shadow-sm relative"
@@ -183,7 +200,7 @@ export default function SplitwisePage() {
 
               {/* Notification Dropdown */}
               {showNotifications && (
-                <div className="absolute right-0 mt-2.5 w-80 rounded-2xl border border-card-border bg-card-bg backdrop-blur-md p-4 shadow-xl z-50 animate-fade-in text-sm max-h-96 overflow-y-auto">
+                <div className="absolute right-0 mt-2.5 w-80 rounded-2xl border border-card-border bg-zinc-50 dark:bg-zinc-950 p-4 shadow-2xl z-50 animate-fade-in text-sm max-h-96 overflow-y-auto">
                   <h4 className="font-bold text-foreground mb-3 flex items-center justify-between">
                     <span>Group Invitations</span>
                     <span className="text-xs font-normal text-muted-foreground">{invites.length} pending</span>

@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider, ClerkAppProvider } from "./ThemeProvider";
+import ChatBot from "@/components/ChatBot";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <ClerkAppProvider>
             {children}
+            <ChatBot />
           </ClerkAppProvider>
         </ThemeProvider>
       </body>

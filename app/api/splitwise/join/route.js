@@ -30,13 +30,13 @@ export async function POST(req) {
           groupId: group.id
         });
       } else {
-        // Upgrade from PENDING to ACCEPTED
+        // Upgrade from PENDING or LEFT to ACCEPTED
         await prisma.groupMember.update({
           where: { id: existingMember.id },
           data: { inviteStatus: 'ACCEPTED' }
         });
         return NextResponse.json({
-          message: 'Invitation accepted! Joined the group.',
+          message: 'Successfully rejoined the group!',
           groupId: group.id
         });
       }

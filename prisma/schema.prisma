@@ -41,6 +41,7 @@ model Transaction {
 enum InviteStatus {
   PENDING
   ACCEPTED
+  LEFT
 }
 
 model Group {

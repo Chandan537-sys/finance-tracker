@@ -157,23 +157,41 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Card 2: Budget Progress */}
+              {/* Card 2: Budget Overview (Graph) */}
               <div className="rounded-2xl border border-card-border bg-card/50 p-5 flex flex-col justify-between min-h-[160px] hover:border-teal-500/30 hover:bg-muted/20 transition-all duration-200">
-                <div>
-                  <div className="flex justify-between items-center text-xs text-muted-foreground font-medium mb-3">
-                    <span>MONTHLY BUDGET LIMIT</span>
-                    <span className="text-foreground">54% Spent</span>
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground tracking-tight">₹1,820.50 / ₹3,400</h3>
-                  
-                  {/* Progress Bar */}
-                  <div className="w-full bg-muted rounded-full h-2 mt-4 overflow-hidden">
-                    <div className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full" style={{ width: '54%' }} />
-                  </div>
+                <div className="flex justify-between items-center text-xs text-muted-foreground font-medium mb-2">
+                  <span>BUDGET OVERVIEW</span>
+                  <span className="text-foreground">₹3,400 Total</span>
                 </div>
-                <div className="text-xs text-muted-foreground flex justify-between">
-                  <span>Available limit</span>
-                  <span className="text-foreground font-semibold">₹1,579.50</span>
+                
+                <div className="flex items-center justify-between mt-2">
+                  {/* SVG Circular Graph */}
+                  <div className="relative w-24 h-24 shrink-0">
+                    <svg className="w-full h-full transform -rotate-90 drop-shadow-md" viewBox="0 0 36 36">
+                      <circle cx="18" cy="18" r="15.915" fill="none" className="stroke-muted/30" strokeWidth="4" />
+                      <circle 
+                        cx="18" cy="18" r="15.915" fill="none" 
+                        className="stroke-emerald-500" strokeWidth="4" 
+                        strokeDasharray="54, 100" strokeLinecap="round" 
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-lg font-extrabold text-foreground tracking-tighter">54%</span>
+                      <span className="text-[9px] text-muted-foreground -mt-1 uppercase">Spent</span>
+                    </div>
+                  </div>
+                  
+                  {/* Stats next to graph */}
+                  <div className="flex flex-col gap-3 text-right">
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Spent Amount</p>
+                      <p className="text-sm font-bold text-foreground">₹1,820.50</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Available limit</p>
+                      <p className="text-sm font-bold text-emerald-500">₹1,579.50</p>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -314,6 +332,45 @@ export default function Home() {
               <h3 className="text-xl font-bold text-foreground mb-2">Interactive Analytics</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Filter and analyze your spending over time using simple, modern category charts. Uncover habits and maximize your monthly savings.
+              </p>
+            </div>
+
+            {/* Feature 4 */}
+            <div className="rounded-2xl border border-card-border bg-card/40 p-8 hover:border-violet-500/20 hover:bg-muted/40 transition-all duration-300 shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-500 mb-6">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">LAXMI AI Assistant</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Chat with your personalized AI financial advisor. Ask questions about your spending, get instant insights, and receive tailored investment advice.
+              </p>
+            </div>
+
+            {/* Feature 5 */}
+            <div className="rounded-2xl border border-card-border bg-card/40 p-8 hover:border-blue-500/20 hover:bg-muted/40 transition-all duration-300 shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 mb-6">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">Group Expense Splitting</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Effortlessly manage shared expenses with friends and family. Track who owes what and settle up seamlessly without the awkward conversations.
+              </p>
+            </div>
+
+            {/* Feature 6 */}
+            <div className="rounded-2xl border border-card-border bg-card/40 p-8 hover:border-amber-500/20 hover:bg-muted/40 transition-all duration-300 shadow-sm">
+              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mb-6">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-foreground mb-2">Automated Email Parsing</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Connect your Gmail to automatically scan receipts and bank notifications. We instantly categorize and log your transactions with zero manual entry.
               </p>
             </div>
 

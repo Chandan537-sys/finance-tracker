@@ -71,14 +71,37 @@ export async function POST(req) {
       });
     }
 
-    // Check if already a member or pending
+    // Check if already a member, pending, or left
     const existingMember = group.members.find(m => m.userId === invitedUser.id);
     if (existingMember) {
-      return NextResponse.json({
-        userExists: true,
-        alreadyMember: true,
-        message: existingMember.inviteStatus === 'ACCEPTED' ? 'User is already a member.' : 'Invitation is already pending.'
-      });
+      if (existingMember.inviteStatus === 'ACCEPTED') {
+        return NextResponse.json({
+          userExists: true,
+          alreadyMember: true,
+          message: 'User is already an active member.'
+        });
+      }
+      if (existingMember.inviteStatus === 'PENDING') {
+        return NextResponse.json({
+          userExists: true,
+          alreadyMember: true,
+          message: 'Invitation is already pending.'
+        });
+      }
+
+      // If they left, we can re-invite them by updating their status to PENDING
+      if (existingMember.inviteStatus === 'LEFT') {
+        await prisma.groupMember.update({
+          where: { id: existingMember.id },
+          data: { inviteStatus: 'PENDING' }
+        });
+        
+        return NextResponse.json({
+          userExists: true,
+          alreadyMember: false,
+          message: 'Re-invitation sent successfully!'
+        });
+      }
     }
 
     // Create pending member invitation

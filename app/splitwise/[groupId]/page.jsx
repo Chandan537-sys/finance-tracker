@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useTheme } from "../../ThemeProvider";
 import { 
   ArrowLeft, Users, Calendar, Plus, CreditCard, DollarSign,
-  UserCheck, Copy, Check, Info, AlertTriangle, LogIn, ChevronRight, X
+  UserCheck, Copy, Check, Info, AlertTriangle, LogIn, ChevronRight, X, LogOut
 } from "lucide-react";
 
 export default function GroupBoardPage() {
@@ -51,6 +51,10 @@ export default function GroupBoardPage() {
   const [inviteError, setInviteError] = useState("");
   const [inviting, setInviting] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  // Leave Group
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [showLeaveModal, setShowLeaveModal] = useState(false);
 
   const fetchGroupDetails = async () => {
     try {
@@ -242,6 +246,31 @@ export default function GroupBoardPage() {
     }
   };
 
+  const handleLeaveGroup = () => {
+    setShowLeaveModal(true);
+  };
+
+  const confirmLeaveGroup = async () => {
+    setIsLeaving(true);
+    try {
+      const res = await fetch(`/api/splitwise/groups/${groupId}/leave`, {
+        method: "POST"
+      });
+      if (res.ok) {
+        router.replace("/splitwise");
+      } else {
+        const data = await res.json();
+        alert(data.error || "Failed to leave group.");
+        setIsLeaving(false);
+        setShowLeaveModal(false);
+      }
+    } catch (err) {
+      alert("Network error while trying to leave group.");
+      setIsLeaving(false);
+      setShowLeaveModal(false);
+    }
+  };
+
   // Toggle member checked state for custom split lists
   const handleToggleMemberSelection = (userId) => {
     setSelectedMemberIds(prev => 
@@ -404,7 +433,23 @@ export default function GroupBoardPage() {
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleLeaveGroup}
+                disabled={isLeaving}
+                className="group flex-1 md:flex-none inline-flex items-center justify-center p-2.5 text-sm font-semibold text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-xl hover:bg-rose-500/20 transition-all duration-500 shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                {isLeaving ? (
+                  <span className="whitespace-nowrap px-1.5">Leaving...</span>
+                ) : (
+                  <>
+                    <LogOut className="w-4 h-4 shrink-0" />
+                    <span className="whitespace-nowrap overflow-hidden transition-all duration-500 ease-in-out max-w-0 opacity-0 ml-0 group-hover:max-w-[100px] group-hover:opacity-100 group-hover:ml-2">
+                      Leave Group
+                    </span>
+                  </>
+                )}
+              </button>
               <button
                 onClick={openSettleModalDefault}
                 className="flex-1 md:flex-none inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-foreground bg-card border border-border rounded-xl hover:bg-muted transition-all shadow-sm cursor-pointer"
@@ -645,11 +690,14 @@ export default function GroupBoardPage() {
                   {group.members?.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between text-xs p-3.5 border border-card-border bg-trans-bg-1 rounded-xl"
+                      className={`flex items-center justify-between text-xs p-3.5 border border-card-border rounded-xl ${
+                        m.inviteStatus === "LEFT" ? "bg-background opacity-70" : "bg-trans-bg-1"
+                      }`}
                     >
                       <div className="flex flex-col">
-                        <span className="font-semibold text-foreground">
+                        <span className={`font-semibold ${m.inviteStatus === "LEFT" ? "text-muted-foreground" : "text-foreground"}`}>
                           {m.userId === user?.id ? "You" : m.user.email}
+                          {m.inviteStatus === "LEFT" && " (Past Member)"}
                         </span>
                         <span className="text-[10px] text-muted-foreground mt-0.5">
                           {m.userId === user?.id ? "Group Owner" : "Member"}
@@ -658,6 +706,8 @@ export default function GroupBoardPage() {
                       <span className={`px-2 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wide ${
                         m.inviteStatus === "ACCEPTED"
                           ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-500"
+                          : m.inviteStatus === "LEFT"
+                          ? "bg-rose-500/10 border border-rose-500/20 text-rose-500"
                           : "bg-amber-500/10 border border-amber-500/20 text-amber-500"
                       }`}>
                         {m.inviteStatus}
@@ -848,6 +898,65 @@ export default function GroupBoardPage() {
                 {submittingSettle ? "Recording..." : "Record Payment"}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* LEAVE GROUP MODAL */}
+      {showLeaveModal && (
+        <div className="fixed inset-0 bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-card-bg border border-card-border rounded-2xl w-full max-w-sm p-6 relative shadow-2xl flex flex-col gap-4 text-center">
+            <div className="mx-auto flex items-center justify-center w-12 h-12 rounded-full bg-rose-500/10 mb-2">
+              <AlertTriangle className="w-6 h-6 text-rose-500" />
+            </div>
+            
+            {debts.filter(d => d.fromId === user?.id).length > 0 ? (
+              <>
+                <h3 className="text-xl font-bold text-foreground">Cannot Leave Group</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  You cannot leave this group because you still have outstanding debts to pay. Please settle up first.
+                </p>
+                <div className="flex flex-col gap-2 mt-2 text-left">
+                  {debts.filter(d => d.fromId === user?.id).map((d, i) => (
+                    <div key={i} className="flex justify-between items-center bg-rose-500/5 p-3 rounded-xl text-xs border border-rose-500/20 text-foreground font-medium">
+                      <span>Owe to <span className="font-bold text-rose-500">{d.toEmail}</span></span>
+                      <span className="font-bold text-rose-500">₹{d.amount.toLocaleString("en-IN")}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-3 mt-4">
+                  <button
+                    onClick={() => setShowLeaveModal(false)}
+                    className="flex-1 py-2.5 text-sm font-bold text-foreground bg-muted hover:bg-muted/80 rounded-xl transition-all cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3 className="text-xl font-bold text-foreground">Leave Group?</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Are you sure you want to leave this group? Your past expenses will remain, but you won't be able to add new ones or see future expenses.
+                </p>
+                <div className="flex gap-3 mt-4">
+                  <button
+                    onClick={() => setShowLeaveModal(false)}
+                    disabled={isLeaving}
+                    className="flex-1 py-2.5 text-sm font-bold text-foreground bg-muted hover:bg-muted/80 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={confirmLeaveGroup}
+                    disabled={isLeaving}
+                    className="flex-1 py-2.5 text-sm font-bold text-white bg-rose-500 hover:bg-rose-600 rounded-xl transition-all cursor-pointer shadow-sm disabled:opacity-50"
+                  >
+                    {isLeaving ? "Leaving..." : "Yes, Leave"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
